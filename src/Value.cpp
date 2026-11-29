@@ -1,5 +1,5 @@
 // Value.cpp
-// T# v3.0.0-alpha1
+// v3.0.1
 // Dylan Armstrong, 2026
 
 #include "Value.h"
