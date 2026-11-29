@@ -1,4 +1,4 @@
-// Now fixed in T# v3.0.0-alpha1
+// Now fixed in T# v3.0.0
 
 void main() {
     int i =

@@ -1,5 +1,5 @@
 // Compiler.cpp
-// T# v3.0.0-alpha1
+// v3.0.1
 // Dylan Armstrong, 2026
 
 #include "Compiler.h"
@@ -1618,7 +1618,6 @@ void Compiler::emit_loop(size_t loop_start) {
 }
 
 // Block
-
 antlrcpp::Any Compiler::visitBlock(TSharpParser::BlockContext* ctx) {
 	begin_scope();
 

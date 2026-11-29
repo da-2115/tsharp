@@ -1,4 +1,4 @@
-# T# v3.0.0-alpha1
+# T# v3.0.0
 
 The T# Programming Language — written by Dylan Armstrong, 2026, in C++ with ANTLR.
 
@@ -18,6 +18,11 @@ T# is a statically typed, C#/Java-inspired programming language with classes, in
 - C++20 interpreter runtime
 
 ## Changelog
+
+### v3.0.1
+
+- Minor updates to version string (include website link).
+- Removed bloat/unncessary information from the README.
 
 ### v3.0.0
 
@@ -176,248 +181,15 @@ Run a single file:
 .\build\Release\tsharp.exe .\examples\demo.tsharp
 ```
 
-Run a program that uses imports:
-
-```powershell
-.\build\Release\tsharp.exe .\examples\std_demo.tsharp
+```bash
+./build/tsharp ./examples/demo.tsharp
 ```
-
-## Imports
-
-```tsharp
-import std.collections.Dictionary
-import std.io.File
-import std.math.Vector2
-import std.math.Vector3
-import std.math.Matrix2
-import std.math.Matrix3
-```
-
-## Standard Library Examples
-
-### Dictionary
-
-```tsharp
-import std.collections.Dictionary
-
-void main() {
-    Dictionary<string, int> d()
-    d.put("Test", 5)
-    println(d.get("Test"))
-    println(d.count())
-}
-```
-
-### File I/O
-
-```tsharp
-import std.io.File
-
-void main() {
-    File f()
-    string text = f.read_all_text("examples/test.txt")
-    println(text)
-}
-```
-
-### Vector2
-
-```tsharp
-import std.math.Vector2
-
-void main() {
-    Vector2<int> a(5, 10)
-    Vector2<int> b(1, 13)
-    println(a.add(b).to_string())
-}
-```
-
-### Vector3
-
-```tsharp
-import std.math.Vector3
-
-void main() {
-    Vector3<int> a(1, 2, 3)
-    Vector3<int> b(4, 5, 6)
-    println(a.add(b).to_string())
-    println(a.cross(b).to_string())
-}
-```
-
-### Matrix2
-
-```tsharp
-import std.math.Matrix2
-
-void main() {
-    Matrix2<int> m(1, 2, 3, 4)
-    println(m.to_string())
-    println(m.determinant())
-}
-```
-
-### Matrix3
-
-```tsharp
-import std.math.Matrix3
-
-void main() {
-    Matrix3<int> m(1, 2, 3, 0, 1, 4, 5, 6, 0)
-    println(m.to_string())
-    println(m.determinant())
-}
-```
-
-## Built-in Constants
-
-| Name           | Description             |
-| -------------- | ----------------------- |
-| `pi`           | Mathematical constant π |
-| `e`            | Euler's number          |
-| `tau`          | 2π                      |
-| `golden_ratio` | Golden ratio            |
-
-## Built-in Functions
-
-| Function             | Description                                                |
-| -------------------- | ---------------------------------------------------------- |
-| `print(value)`       | Prints without a newline                                   |
-| `println(value)`     | Prints with a newline                                      |
-| `size(value)`        | Returns array length, string length or runtime value size  |
-| `typeof(value)`      | Returns the runtime type name                              |
-| `address(value)`     | Returns the runtime memory address as a hexadecimal string |
-| `push(array, value)` | Pushes a value into an array                               |
-| `pop(array)`         | Removes and returns the last array element                 |
-| `sort(array)`        | Sorts an array                                             |
-| `sqrt(x)`            | Square root                                                |
-| `abs(x)`             | Absolute value                                             |
-| `pow(x, y)`          | Power                                                      |
-| `sin(x)`             | Sine in radians                                            |
-| `cos(x)`             | Cosine in radians                                          |
-| `tan(x)`             | Tangent in radians                                         |
-| `min(a, b)`          | Minimum                                                    |
-| `max(a, b)`          | Maximum                                                    |
-| `factorial(n)`       | Factorial                                                  |
 
 ## Open Source and Free
 
 T# is open source and free to use, run and contribute to.
 
 Pull requests are welcome.
-
-# Open Source and Free
-
-T# is an open source and free language, now accepting pull requests (PRs). The language is also free - there is no cost to use, run and contribute to T#.
-
-| Token          | Type of Token | Description                                                               |
-| -------------- | ------------- | ------------------------------------------------------------------------- |
-| `int`          | Type          | Stores whole numbers (positive and negative)                              |
-| `float`        | Type          | Stores floating point (decimal) numbers                                   |
-| `double`       | Type          | Floating point with double precision                                      |
-| `string`       | Type          | A line of text                                                            |
-| `char`         | Type          | A single character                                                        |
-| `bool`         | Type          | True or false                                                             |
-| `void`         | Type          | Does not return anything                                                  |
-| `any`          | Type          | Can be any type                                                           |
-| `long`         | Type          | Stores bigger whole numbers than `int`                                    |
-| `class`        | Keyword       | Declares a class for object-oriented programming                          |
-| `interface`    | Keyword       | Declares an interface defining a contract for classes                     |
-| `enum`         | Keyword       | Declares an enumeration of named constants                                |
-| `abstract`     | Modifier      | Makes a class or method abstract (cannot be instantiated/called directly) |
-| `static`       | Modifier      | Makes a member belong to the class rather than instances                  |
-| `public`       | Modifier      | Makes a member accessible from anywhere                                   |
-| `private`      | Modifier      | Makes a member accessible only within the same class                      |
-| `protected`    | Modifier      | Makes a member accessible within the class and derived classes            |
-| `virtual`      | Modifier      | Allows a method to be overridden in derived classes                       |
-| `override`     | Modifier      | Overrides a virtual method from a base class                              |
-| `if`           | Keyword       | Conditional statement for branching logic                                 |
-| `else`         | Keyword       | Alternative branch for if statements                                      |
-| `for`          | Keyword       | Loop statement with initialization, condition, and update                 |
-| `while`        | Keyword       | Loop statement that continues while a condition is true                   |
-| `do`           | Keyword       | Loop statement that runs at least once before checking condition          |
-| `switch`       | Keyword       | Multiple choice statement based on expression value                       |
-| `case`         | Keyword       | Label for a specific value in a switch statement                          |
-| `default`      | Keyword       | Default case in a switch statement                                        |
-| `break`        | Keyword       | Exits from a loop or switch statement                                     |
-| `continue`     | Keyword       | Skips to the next iteration of a loop                                     |
-| `return`       | Keyword       | Returns a value from a function or method                                 |
-| `try`          | Keyword       | Begins a block for exception handling                                     |
-| `catch`        | Keyword       | Catches and handles a specific exception type                             |
-| `throw`        | Keyword       | Throws an exception                                                       |
-| `finally`      | Keyword       | Block that always executes after try/catch                                |
-| `this`         | Keyword       | Reference to the current object instance                                  |
-| `base`         | Keyword       | Reference to the base class                                               |
-| `true`         | Literal       | Boolean true value                                                        |
-| `false`        | Literal       | Boolean false value                                                       |
-| `null`         | Literal       | Null reference value                                                      |
-| `pi`           | Constant      | Mathematical constant π (3.14159...)                                      |
-| `e`            | Constant      | Mathematical constant e (2.71828...)                                      |
-| `tau`          | Constant      | Tau constant (2π)                                                         |
-| `golden_ratio` | Constant      | Golden ratio constant (1.618...)                                          |
-| `abs()`        | Function      | Returns absolute value                                                    |
-| `sqrt()`       | Function      | Returns square root                                                       |
-| `cube_root()`  | Function      | Returns cube root                                                         |
-| `exp()`        | Function      | Returns exponential function (e^x)                                        |
-| `log()`        | Function      | Returns logarithm (base 10)                                               |
-| `sin()`        | Function      | Returns sine (radians)                                                    |
-| `cos()`        | Function      | Returns cosine (radians)                                                  |
-| `tan()`        | Function      | Returns tangent (radians)                                                 |
-| `floor()`      | Function      | Rounds down to nearest integer                                            |
-| `ceil()`       | Function      | Rounds up to nearest integer                                              |
-| `round()`      | Function      | Rounds to nearest integer                                                 |
-| `pow()`        | Function      | Returns power function (x^y)                                              |
-| `x_root()`     | Function      | Returns nth root of x                                                     |
-| `min()`        | Function      | Returns minimum of two values                                             |
-| `max()`        | Function      | Returns maximum of two values                                             |
-| `factorial()`  | Function      | Returns factorial of n (n!)                                               |
-| `size()`       | Function      | Returns number of elements in array or string length                      |
-| `typeof()`     | Function      | Returns the type of a value as a string                                   |
-| `address()`    | Function      | Returns the runtime memory address of a value as a hexadecimal string     |
-| `push()`       | Function      | Adds an element to the end of an array                                    |
-| `pop()`        | Function      | Removes and returns the last element of an array                          |
-| `sort()`       | Function      | Sorts an array in ascending order                                         |
-| `print()`      | Function      | Prints to console without newline                                         |
-| `println()`    | Function      | Prints to console with newline                                            |
-| `.to_int()`    | Method        | Converts a value to int                                                   |
-| `.to_float()`  | Method        | Converts a value to float                                                 |
-| `.to_double()` | Method        | Converts a value to double                                                |
-| `.to_string()` | Method        | Converts a value to string                                                |
-| `.to_bool()`   | Method        | Converts a value to bool                                                  |
-| `->`           | Operator      | Arrow operator for property expressions                                   |
-| `=`            | Operator      | Assignment operator                                                       |
-| `+=`           | Operator      | Add and assign                                                            |
-| `-=`           | Operator      | Subtract and assign                                                       |
-| `*=`           | Operator      | Multiply and assign                                                       |
-| `/=`           | Operator      | Divide and assign                                                         |
-| `%=`           | Operator      | Modulo and assign                                                         |
-| `+`            | Operator      | Addition                                                                  |
-| `-`            | Operator      | Subtraction                                                               |
-| `*`            | Operator      | Multiplication                                                            |
-| `/`            | Operator      | Division                                                                  |
-| `%`            | Operator      | Modulo (remainder)                                                        |
-| `==`           | Operator      | Equality comparison                                                       |
-| `!=`           | Operator      | Inequality comparison                                                     |
-| `<`            | Operator      | Less than comparison                                                      |
-| `>`            | Operator      | Greater than comparison                                                   |
-| `<=`           | Operator      | Less than or equal comparison                                             |
-| `>=`           | Operator      | Greater than or equal comparison                                          |
-| `&&`           | Operator      | Logical AND                                                               |
-| `\|`           | Operator      | Logical OR                                                                |
-| `!`            | Operator      | Logical NOT                                                               |
-| `++`           | Operator      | Increment by one                                                          |
-| `--`           | Operator      | Decrement by one                                                          |
-| `(` `)`        | Delimiter     | Parentheses for grouping expressions and parameters                       |
-| `{` `}`        | Delimiter     | Braces for code blocks                                                    |
-| `[` `]`        | Delimiter     | Brackets for array access and array type declarations                     |
-| `,`            | Delimiter     | Comma for separating items                                                |
-| `.`            | Delimiter     | Dot for member access                                                     |
-| `:`            | Delimiter     | Colon for inheritance clauses                                             |
-| `;`            | Delimiter     | Semicolon for loop separators                                             |
-
-## Full Documentation
-
-Documentation: https://tsharp.dylanarmstrong.net
 
 ## Credits
 

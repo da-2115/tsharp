@@ -1,5 +1,5 @@
 // main.cpp
-// T# v3.0.0-alpha1
+// v3.0.1
 // Dylan Armstrong, 2026
 
 #include "TSharpLexer.h"
@@ -20,7 +20,7 @@
 #include <string>
 #include <string_view>
 
-constexpr std::string_view tsharp_version = "v3.0.0-alpha1";
+constexpr std::string_view tsharp_version = "v3.0.1";
 
 namespace {
 
@@ -98,8 +98,7 @@ int main(int argc, const char* argv[]) {
 		const std::string argument = argv[i];
 
 		if (argument == "--version") {
-			std::cout << "The T# Programming Language " << tsharp_version << "\n"
-					  << "Written by Dylan Armstrong, 2026\n";
+			std::cout << "The T# Programming Language " << tsharp_version << "\n" << "Written by Dylan Armstrong, 2026 (https://dylanarmstrong.net)" << std::endl;
 
 			return 0;
 		}
