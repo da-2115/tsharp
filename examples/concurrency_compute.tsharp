@@ -1,4 +1,7 @@
-long compute(long n) {
+// Count for summation loop
+static long count = 10000000
+
+long summation(long n) {
     long sum = 0
 
     for long i = 0; i < n; i++ {
@@ -8,10 +11,10 @@ long compute(long n) {
     return sum
 }
 
-void main() {
-    task<long> a = spawn compute(10000000)
-    task<long> b = spawn compute(10000000)
-    task<long> c = spawn compute(10000000)
+void run_concurrently() {
+    task<long> a = spawn summation(count)
+    task<long> b = spawn summation(count)
+    task<long> c = spawn summation(count)
 
     long x = await a
     long y = await b
@@ -20,4 +23,21 @@ void main() {
     println(x)
     println(y)
     println(z)
+}
+
+void run_sequentially() {
+    long x = summation(count)
+    long y = summation(count)
+    long z = summation(count)
+
+    println(x)
+    println(y)
+    println(z)
+}
+
+void main() {
+    run_concurrently()
+    run_sequentially()
+    
+    println("Done.")
 }

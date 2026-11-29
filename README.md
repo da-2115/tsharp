@@ -1,4 +1,4 @@
-# T# v3.0.0
+# T# v3.0.1
 
 The T# Programming Language — written by Dylan Armstrong, 2026, in C++ with ANTLR.
 

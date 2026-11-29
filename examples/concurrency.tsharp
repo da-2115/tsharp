@@ -1,13 +1,48 @@
-int square(int x) {
-    return x * x
+// Count for summation loop
+static long count = 10000000
+
+// Summation loop
+// for every i in 0...n do sum += i
+long summation(long n) {
+    long sum = 0
+
+    for long i = 0; i < n; i++ {
+        sum += i
+    }
+
+    return sum
 }
 
+// Run tasks in threads in parallel
+void run_concurrently() {
+    task<long> a = spawn summation(count)
+    task<long> b = spawn summation(count)
+    task<long> c = spawn summation(count)
+
+    long x = await a
+    long y = await b
+    long z = await c
+
+    println(x)
+    println(y)
+    println(z)
+}
+
+// Run sequentially
+void run_sequentially() {
+    long x = summation(count)
+    long y = summation(count)
+    long z = summation(count)
+
+    println(x)
+    println(y)
+    println(z)
+}
+
+// Main function
 void main() {
-    task<int> a = spawn square(10)
-    task<int> b = spawn square(20)
-
-    int x = await a
-    int y = await b
-
-    println(x + y)
+    run_concurrently()
+    run_sequentially()
+    
+    println("Done.")
 }
