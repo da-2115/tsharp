@@ -15,6 +15,7 @@
 #include <unordered_map>
 #include <variant>
 #include <vector>
+#include <cstdint>
 
 // tsharp namespace declaration
 namespace tsharp {
