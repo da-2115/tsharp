@@ -5,6 +5,7 @@
 #include "Value.h"
 
 #include <iomanip>
+#include <cstdint>
 
 namespace tsharp {
 
