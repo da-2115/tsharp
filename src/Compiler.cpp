@@ -1,5 +1,5 @@
 // Compiler.cpp
-// v3.0.1
+// v3.0.2
 // Dylan Armstrong, 2026
 
 #include "Compiler.h"
@@ -3575,6 +3575,7 @@ void Compiler::register_natives() {
 	register_native("print", 1);
 	register_native("println", 1);
 	register_native("readln", 0);
+	register_native("native_call", 4);
 
 	// DateTime
 	register_native("datetime_now", 0);

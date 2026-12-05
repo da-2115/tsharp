@@ -3,7 +3,7 @@
 
 static int WIDTH = 55
 static int HEIGHT = 45
-static int ITERATIONS = 3000
+static int ITERATIONS = 30
 
 void main() {
 	bool[] board[] = {}

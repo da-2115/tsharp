@@ -1,8 +1,9 @@
 // VM.cpp
-// v3.0.1
+// v3.0.2
 // Dylan Armstrong, 2026
 
 #include "VM.h"
+#include "NativeExtension.h"
 
 #include "ClassValue.h"
 #include "InstanceValue.h"
@@ -2158,6 +2159,7 @@ Value VM::call_native(size_t native_index, const std::vector<Value>& arguments) 
 	const auto& native = this->module->natives[native_index];
 
 	const std::string& name = native.name;
+	if (name == "native_call") return call_extension(arguments);
 
 	// DateTime: current Unix timestamp in seconds
 	if (name == "datetime_now") {

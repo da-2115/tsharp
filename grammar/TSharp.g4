@@ -1,5 +1,5 @@
 // TSharp.g4 
-// v3.0.1 
+// v3.0.2 
 // Dylan Armstrong, 2026
 
 grammar TSharp;

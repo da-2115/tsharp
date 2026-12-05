@@ -1,5 +1,5 @@
 // main.cpp
-// v3.0.1
+// v3.0.2
 // Dylan Armstrong, 2026
 
 #include "TSharpLexer.h"
@@ -20,7 +20,7 @@
 #include <string>
 #include <string_view>
 
-constexpr std::string_view tsharp_version = "v3.0.1";
+constexpr std::string_view tsharp_version = "v3.0.2";
 
 namespace {
 

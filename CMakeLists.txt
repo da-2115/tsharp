@@ -58,6 +58,7 @@ target_link_libraries(
     PRIVATE
 
     antlr4_shared
+    ${CMAKE_DL_LIBS}
 )
 
 if(MSVC)

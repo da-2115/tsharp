@@ -1,4 +1,4 @@
-# T# v3.0.1
+# T# v3.0.2
 
 The T# Programming Language — written by Dylan Armstrong, 2026, in C++ with ANTLR.
 
@@ -19,7 +19,11 @@ T# is a statically typed, C#/Java-inspired programming language with classes, in
 
 ## Changelog
 
-### v3.0.1
+### v3.0.2
+
+- Added native extension support (mainly for Rise to work with plotting windows graphically).
+
+### v3.0.2
 
 - Minor updates to version string (include website link).
 - Removed bloat/unncessary information from the README.

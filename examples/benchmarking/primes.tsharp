@@ -1,20 +1,56 @@
+import std.math.Statistics
+import std.math.Calculus
+
+class Cubic : MathFunction {
+    public double evaluate(double x) {
+        return x * x * x
+    }
+}
+
 void main() {
     int count = 0
+    double primes[] = {}
 
-    for (int n = 2; n <= 100000; n++) {
+    for int n = 2; n <= 100000; n++ {
         bool prime = true
 
-        for (int d = 2; d * d <= n; d++) {
-            if (n % d == 0) {
+        for int d = 2; d * d <= n; d++ {
+            if n % d == 0 {
                 prime = false
                 break
             }
         }
 
-        if (prime) {
+        if prime {
+            push(primes, n.to_double())
             count++
         }
     }
 
-    println(count)
+    Statistics s()
+
+    // Output primes and prime count/other stats
+    println("Begin list of primes")
+
+    for p in primes {
+        println(p)
+    }
+
+    println("End list of primes")
+    println("Count: " + count)
+    println("Mean: " + s.mean(primes))
+
+    // Cubic derivative test
+    println("Start derivative test of cubic function with primes")
+    
+    Calculus c()
+    Cubic f()
+
+    for p in primes {
+        println("p = " + p + ", f' = " + c.derivative(f, p))
+    }
+    
+    println("End derivative test of cubic function with primes")
+
+    println("Done")
 }
