@@ -1,5 +1,5 @@
 // Compiler.h
-// v3.0.2
+// v3.1.0
 // Dylan Armstrong, 2026
 
 #pragma once
@@ -246,8 +246,6 @@ class Compiler final : public TSharpBaseVisitor {
 	// Utility helpers
 	bool has_modifier(TSharpParser::ModifiersContext* ctx, const std::string& modifier) const;
 
-	// Helpers referenced by Compiler.cpp but implemented elsewhere
-	// or still needing implementation
 	bool try_get_constant_expression(TSharpParser::ExpressionContext* expression, Value& value);
 
 	bool is_builtin(const std::string& name) const;

@@ -1,0 +1,23 @@
+bool isPrime(int n) {
+    if n <= 1 {
+        return false
+    }
+
+    for int i = 2; i <= n / i; i++ {
+        if n % i == 0 {
+            return false
+        }
+    }
+
+    return true
+}
+
+void main() {
+    int number = 98
+
+    if isPrime(number) {
+        println("Prime number")
+    } else {
+        println("Not a prime number")
+    }
+}

@@ -1,5 +1,5 @@
 // VM.cpp
-// v3.0.2
+// v3.1.0
 // Dylan Armstrong, 2026
 
 #include "VM.h"
@@ -18,32 +18,18 @@
 #include <cmath>
 #include <cstdint>
 #include <ctime>
-#include <future>
 #include <iomanip>
 #include <iostream>
 #include <limits>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
+#include <thread>
 #include <utility>
 
 namespace tsharp {
 
 namespace {
-struct BytecodeInstance {
-	size_t class_index = 0;
-	std::vector<Value> fields;
-};
-
-struct BytecodeCallable {
-	enum class Kind { Method, PrimitiveCast };
-
-	Kind kind = Kind::Method;
-	size_t function_index = 0;
-	Value receiver;
-	std::string primitive_name;
-};
-
 static std::shared_ptr<BytecodeInstance> as_bytecode_instance(const Value& value) {
 	if (!std::holds_alternative<std::any>(value.raw())) {
 		return nullptr;
@@ -246,7 +232,10 @@ static Value primitive_cast_value(const std::string& primitive_name, const Value
 
 }
 
-VM::VM(VMOptions options) : options(options) {
+VM::VM(VMOptions options) : VM(options, std::make_shared<ManagedHeap>()) {
+}
+
+VM::VM(VMOptions options, std::shared_ptr<ManagedHeap> shared_heap) : options(options), heap(std::move(shared_heap)) {
 }
 
 Value VM::run(const BytecodeModule& module) {
@@ -254,6 +243,39 @@ Value VM::run(const BytecodeModule& module) {
 }
 
 Value VM::run_function(const BytecodeModule& module, size_t function_index, std::vector<Value> arguments) {
+	heap->enter_mutator();
+	try {
+		Value result = execute_function(module, function_index, std::move(arguments));
+
+		// A task can be hidden in a cycle. Do not let the module go out of
+		// scope while any worker (including nested spawns) still uses it.
+		frames.clear();
+		globals.clear();
+		heap->wait_for_workers();
+		heap->collect();
+		if (options.gc_stats) {
+			heap->print_stats();
+		}
+		heap->leave_mutator();
+		return result;
+	} catch (...) {
+		frames.clear();
+		globals.clear();
+		heap->wait_for_workers();
+		// Preserve the original exception if a cleanup collection fails.
+		try {
+			heap->collect();
+			if (options.gc_stats) {
+				heap->print_stats();
+			}
+		} catch (...) {
+		}
+		heap->leave_mutator();
+		throw;
+	}
+}
+
+Value VM::execute_function(const BytecodeModule& module, size_t function_index, std::vector<Value> arguments) {
 	this->module = &module;
 
 	frames.clear();
@@ -435,7 +457,16 @@ Value default_value_for_type(const std::string& type);
 bool value_matches_type(const Value& value, const std::string& type);
 
 Value VM::execute() {
+	size_t gc_ticks = 0;
 	while (!frames.empty()) {
+		// No opcode temporaries are live here. Check infrequently so numeric
+		// loops do not pay for a graph traversal on each instruction.
+		if (++gc_ticks == 4096) {
+			gc_ticks = 0;
+			if (heap->should_collect()) {
+				heap->collect();
+			}
+		}
 		const auto& code = get_frame().function->chunk.get_code();
 		const auto& constants = get_frame().function->chunk.get_constants();
 
@@ -1342,7 +1373,8 @@ Value VM::execute() {
 						throw std::runtime_error("Array size cannot be negative");
 					}
 
-					auto array = std::make_shared<Array>();
+					auto array = heap->allocate<Array>();
+					get_frame().gc_activity = true;
 
 					array->resize(static_cast<size_t>(size));
 
@@ -1355,12 +1387,14 @@ Value VM::execute() {
 				{
 					const uint16_t count = read_u16();
 
-					auto array = std::make_shared<Array>();
+					auto array = heap->allocate<Array>();
+					get_frame().gc_activity = true;
 
 					array->resize(count);
 
 					for (size_t i = count; i > 0; i--) {
 						(*array)[i - 1] = pop();
+						heap->note_edge((*array)[i - 1]);
 					}
 
 					push(Value(array));
@@ -1441,6 +1475,9 @@ Value VM::execute() {
 						throw RuntimeError("Cannot assign " + value_type_name(value) + " to " + array->element_type + "[]");
 					}
 
+					if (heap->note_edge(value)) {
+						get_frame().gc_activity = true;
+					}
 					(*array)[static_cast<size_t>(index)] = std::move(value);
 
 					push((*array)[static_cast<size_t>(index)]);
@@ -1565,6 +1602,7 @@ Value VM::execute() {
 						result = std::move(frame.stack.back());
 					}
 
+					const bool gc_activity = frame.gc_activity;
 					frames.pop_back();
 
 					if (frames.empty()) {
@@ -1572,6 +1610,14 @@ Value VM::execute() {
 					}
 
 					frames.back().stack.push_back(std::move(result));
+					// The allocation/mutation may have occurred in a helper or
+					// constructor. Propagate activity to its enclosing caller.
+					if (gc_activity) {
+						frames.back().gc_activity = true;
+						if (heap->may_have_cycles()) {
+							heap->collect();
+						}
+					}
 
 					break;
 				}
@@ -1631,7 +1677,8 @@ Value VM::execute() {
 						arguments[i - 1] = pop();
 					}
 
-					auto instance = std::make_shared<BytecodeInstance>();
+					auto instance = heap->allocate<BytecodeInstance>();
+					get_frame().gc_activity = true;
 					instance->class_index = class_index;
 					instance->fields.resize(this->module->classes[class_index].fields.size());
 
@@ -1728,6 +1775,9 @@ Value VM::execute() {
 							throw std::runtime_error("Field slot out of bounds");
 						}
 
+						if (heap->note_edge(value)) {
+							get_frame().gc_activity = true;
+						}
 						instance->fields[slot] = value;
 						push(value);
 						break;
@@ -1778,6 +1828,9 @@ Value VM::execute() {
 							throw std::runtime_error("Undefined field: " + field_name);
 						}
 
+						if (heap->note_edge(value)) {
+							get_frame().gc_activity = true;
+						}
 						instance->fields[field_it->second] = value;
 						push(value);
 						break;
@@ -2042,13 +2095,20 @@ Value VM::execute() {
 							break;
 						}
 
+						const bool gc_activity = current.gc_activity;
 						frames.pop_back();
+						if (gc_activity && !frames.empty()) {
+							frames.back().gc_activity = true;
+						}
 					}
 
 					if (!handled) {
 						throw std::runtime_error("Unhandled exception: " + value_to_string(exception_value));
 					}
 
+					if (heap->may_have_cycles()) {
+						heap->collect();
+					}
 					break;
 				}
 
@@ -2066,14 +2126,36 @@ Value VM::execute() {
 					const BytecodeModule* task_module = module;
 					VMOptions task_options = options;
 
-					auto future = std::async(std::launch::async, [task_module, task_options, function_index, args = std::move(arguments)]() mutable -> Value {
-						VM worker(task_options);
-
-						return worker.run_function(*task_module, function_index, std::move(args));
-					});
-
-					auto task = std::make_shared<TaskValue>(std::move(future));
-
+					auto task = heap->allocate<TaskValue>();
+					get_frame().gc_activity = true;
+					heap->reserve_worker();
+					std::thread thread;
+					try {
+						thread = std::thread([task_module, task_options, function_index, task, shared_heap = heap, args = std::move(arguments)]() mutable {
+							Value result;
+							std::exception_ptr failure;
+							try {
+								VM worker(task_options, shared_heap);
+								result = worker.execute_function(*task_module, function_index, std::move(args));
+								worker.frames.clear();
+								worker.globals.clear();
+								if (shared_heap->may_have_cycles()) {
+									shared_heap->collect();
+								}
+							} catch (...) {
+								failure = std::current_exception();
+								result = Value();
+							}
+							args.clear();
+							shared_heap->complete_worker(task, std::move(result), std::move(failure));
+						});
+					} catch (...) {
+						heap->finish_worker();
+						throw;
+					}
+					// The heap counts workers until completion. Detached threads
+					// cannot be destroyed/joined by sweeping a cyclic task handle.
+					thread.detach();
 					push(Value(std::any(task)));
 
 					break;
@@ -2095,9 +2177,21 @@ Value VM::execute() {
 						throw std::runtime_error("Invalid task handle");
 					}
 
-					Value result = (*task)->future.get();
+					// While blocked on a task, this VM is a parked mutator;
+					// its stack/locals still contribute external root counts.
+					heap->leave_mutator();
+					try {
+						(*task)->wait();
+					} catch (...) {
+						heap->enter_mutator();
+						throw;
+					}
+					heap->enter_mutator();
 
-					push(std::move(result));
+					push((*task)->get());
+					if (heap->may_have_cycles()) {
+						heap->collect();
+					}
 
 					break;
 				}
@@ -2159,7 +2253,25 @@ Value VM::call_native(size_t native_index, const std::vector<Value>& arguments) 
 	const auto& native = this->module->natives[native_index];
 
 	const std::string& name = native.name;
-	if (name == "native_call") return call_extension(arguments);
+
+	if (name == "gc_collect") {
+		if (!arguments.empty()) {
+			throw RuntimeError("gc_collect expects 0 arguments");
+		}
+		const auto count = heap->collect();
+		return Value(count ? static_cast<std::int64_t>(*count) : static_cast<std::int64_t>(-1));
+	}
+
+	if (name == "gc_live_objects") {
+		if (!arguments.empty()) {
+			throw RuntimeError("gc_live_objects expects 0 arguments");
+		}
+		return Value(static_cast<std::int64_t>(heap->live_objects()));
+	}
+
+	if (name == "native_call") {
+		return call_extension(arguments);
+	}
 
 	// DateTime: current Unix timestamp in seconds
 	if (name == "datetime_now") {
@@ -2578,6 +2690,9 @@ Value VM::call_native(size_t native_index, const std::vector<Value>& arguments) 
 			throw std::runtime_error("Cannot push value of incompatible type into " + array->element_type + "[]");
 		}
 
+		if (heap->note_edge(arguments[1])) {
+			get_frame().gc_activity = true;
+		}
 		array->push_back(arguments[1]);
 
 		return Value();

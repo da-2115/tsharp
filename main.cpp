@@ -1,5 +1,5 @@
 // main.cpp
-// v3.0.2
+// v3.1.0
 // Dylan Armstrong, 2026
 
 #include "TSharpLexer.h"
@@ -20,7 +20,7 @@
 #include <string>
 #include <string_view>
 
-constexpr std::string_view tsharp_version = "v3.0.2";
+constexpr std::string_view tsharp_version = "v3.1.0";
 
 namespace {
 
@@ -28,6 +28,7 @@ struct CommandLineOptions {
 	bool verbose = false;
 	bool trace = false;
 	bool bytecode = false;
+	bool gc_stats = false;
 };
 
 std::string read_file_text(const std::filesystem::path& file_path) {
@@ -58,13 +59,7 @@ int run_bytecode(const std::filesystem::path& input_path, const CommandLineOptio
 
 	tsharp::BytecodeModule module = compiler.compile(programs, entry->program);
 
-	/*
-	if (options.bytecode) {
-		tsharp::disassemble_module(module);
-	}
-	*/
-
-	tsharp::VM vm({.trace = options.trace});
+	tsharp::VM vm({.trace = options.trace, .gc_stats = options.gc_stats});
 
 	vm.run(module);
 
@@ -78,7 +73,8 @@ void print_usage() {
 			  << "  -v, --verbose    Enable bytecode output and VM tracing\n"
 			  << "      --trace      Enable VM instruction tracing\n"
 			  << "      --bytecode   Display compiled bytecode\n"
-			  << "      --version    Display version information\n";
+			  << "      --gc-stats   Display garbage collection statistics\n"
+			  << "      --version    Display version information" << std::endl;
 }
 
 }
@@ -113,6 +109,12 @@ int main(int argc, const char* argv[]) {
 
 		if (argument == "--trace") {
 			options.trace = true;
+
+			continue;
+		}
+
+		if (argument == "--gc-stats") {
+			options.gc_stats = true;
 
 			continue;
 		}

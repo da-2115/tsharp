@@ -1,5 +1,5 @@
 // Compiler.cpp
-// v3.0.2
+// v3.1.0
 // Dylan Armstrong, 2026
 
 #include "Compiler.h"
@@ -384,6 +384,9 @@ std::string Compiler::infer_node_type(antlr4::ParserRuleContext* node) const {
 					}
 				}
 
+				start_index = 1;
+			} else if (name == "gc_collect" || name == "gc_live_objects") {
+				type = "long";
 				start_index = 1;
 			}
 		}
@@ -3576,6 +3579,8 @@ void Compiler::register_natives() {
 	register_native("println", 1);
 	register_native("readln", 0);
 	register_native("native_call", 4);
+	register_native("gc_collect", 0);
+	register_native("gc_live_objects", 0);
 
 	// DateTime
 	register_native("datetime_now", 0);

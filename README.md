@@ -1,4 +1,4 @@
-# T# v3.0.2
+# T# v3.1.0
 
 The T# Programming Language — written by Dylan Armstrong, 2026, in C++ with ANTLR.
 
@@ -19,11 +19,44 @@ T# is a statically typed, C#/Java-inspired programming language with classes, in
 
 ## Changelog
 
+### v3.1.0
+
+Added a **Mark and Sweep garbage collector into the language**, this helps free objects on the heap after being allocated and also helps with some bugs noticed with circular data structures. Basically, `std::shared_ptr` or smart pointers in general in C++ can't handle circular data structures. So, I have introduced a mark and sweep garbage collector into T# that helps to solve this problem.
+
+---
+**How does Mark and Sweep work?**
+
+Mark and Sweep is a garbage collection algortihm that can be useful for the implementation of garbage collectors in programming languages. It works in two specific phases: the **mark** phase and the **sweep** phase.
+
+---
+
+**Mark Phase**
+
+Marks objects "alive" by traversing through all object references. 
+
+---
+
+**Sweep Phase**
+
+Scans entire heap from start to finish and if any object is found without an "alive" mark, the memory is reclaimed for another object to use.
+
+---
+
+**ManagedHeap**
+
+The ManagedHealth is a new internal T# data type that is responsible for tracking and managing heap-allocated objects. This includes instantiated objects, arrays, dictionarys, etc.
+
+T# uses a reference-count assisted, non-moving Mark and Sweep garbage collector. This means that while reference counting is still being utilised, the garbage collector can also identify and reclaim unreachable objects that form circular references.
+
+---
+
+Also, you can run `--gc-stats` when running a T# program to see the garbage collection stats.
+
 ### v3.0.2
 
 - Added native extension support (mainly for Rise to work with plotting windows graphically).
 
-### v3.0.2
+### v3.0.1
 
 - Minor updates to version string (include website link).
 - Removed bloat/unncessary information from the README.

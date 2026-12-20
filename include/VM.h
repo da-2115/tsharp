@@ -1,10 +1,11 @@
 // VM.h
-// v3.0.2
+// v3.1.0
 // Dylan Armstrong, 2026
 
 #pragma once
 
 #include "Value.h"
+#include "ManagedHeap.h"
 
 #include "BytecodeFunction.h"
 #include "BytecodeModule.h"
@@ -28,6 +29,7 @@ struct ExceptionHandler {
 
 struct VMOptions {
 	bool trace = false;
+	bool gc_stats = false;
 };
 
 // Call frame
@@ -42,6 +44,7 @@ struct CallFrame {
 	std::vector<Value> stack;
 
 	std::vector<ExceptionHandler> exception_handlers;
+	bool gc_activity = false;
 };
 
 // The T# virtual machine
@@ -54,6 +57,10 @@ class VM {
 
   private:
 	VMOptions options;
+	std::shared_ptr<ManagedHeap> heap;
+	VM(VMOptions options, std::shared_ptr<ManagedHeap> shared_heap);
+
+	Value execute_function(const BytecodeModule& module, size_t function_index, std::vector<Value> arguments);
 
 	const BytecodeModule* module = nullptr;
 
